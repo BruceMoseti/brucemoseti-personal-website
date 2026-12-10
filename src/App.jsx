@@ -39,6 +39,50 @@ const irrigationPaperUrl = paper('solar-powered-smart-irrigation-ucnj-urj-vol7-n
 
 const projects = [
   {
+    title: 'QuantForge',
+    tagline: 'A historical order-book replay that tests whether tail latency changes a fill',
+    year: '2026',
+    image: shot('quantforge.svg'),
+    imageAlt: 'Share of 30,000 captured delays that exceed each threshold, with the median and p99 marked',
+    stack: ['Python', 'Limit order books', 'Market microstructure'],
+    summary:
+      'If the median delay holds steady but the slowest orders arrive much later, do their fills change? In a replay of one AAPL session, p99 delay rose from 10.50 µs to 1.82 ms. Of 23,398 paired order decisions, only six had a different fill price, and none had a different executed quantity.',
+    theProject:
+      'The replay keeps the decision time, side, size and recorded order book the same. Each delay determines which snapshot the order sees on arrival. It takes the displayed liquidity it can reach and cancels the rest. That makes it possible to separate the costs of crossing the spread, arriving later, paying fees and leaving shares unfilled.',
+    technical: [
+      '301,586 book transitions audited against the recorded messages without a mismatch',
+      'Three delay policies on paired orders: fixed median, sampled timings and the same samples capped at the trace p99',
+      'Exact timestamps and price ticks distinguish a change in execution price from a change in share count',
+    ],
+    thoughts:
+      'Capping the tail cut the maximum applied delay from 3.11 ms to 1.91 ms without changing a fill. The difference only matters when an order sees different executable liquidity. The timings come from synthetic feed traffic, so this is a controlled replay of one session, not a measurement of live order routing.',
+    links: [{ label: 'Github Repo', href: 'https://github.com/BruceMoseti/QuantForge' }],
+    accent: 'cue',
+    media: 'chart',
+  },
+  {
+    title: 'Atlas Compute',
+    tagline: 'A standalone Llama runtime that allocates KV cache as requests grow',
+    year: '2026',
+    image: shot('atlas-compute.svg'),
+    imageAlt: 'KV tensor storage for three prompt lengths, comparing 16-token pages with fixed 512-token slots',
+    stack: ['Python', 'PyTorch', 'Llama', 'SafeTensors'],
+    summary:
+      'Atlas Compute runs a Llama decoder with a bounded pool of reusable attention-cache pages. In a CPU study of three live prefixes, the pages used 18.4 MB of KV storage versus 70.8 MB for fixed slots. The decoder also matched all 36 greedy token IDs tested against the Transformers reference.',
+    theProject:
+      'Prefill stores the prompt’s attention keys and values. Each decode step appends only the new token’s projections rather than recomputing the prefix. Each sequence reserves pages before writing, keeps its own mapping and returns its pages to the pool on close.',
+    technical: [
+      '16-token pages compared with fixed 512-token slots for prefixes of 31, 94 and 257 tokens',
+      'CPU validation checks last-token logits at each step, with a maximum absolute difference of 5.34 × 10⁻⁵',
+      'Capacity and reuse tested separately from the GPU placement simulation, which uses assumed timings',
+    ],
+    thoughts:
+      'The 74% reduction is in KV tensor storage for this workload, not total memory or latency. Returning a page makes it available to another request, but the backing tensor stays allocated. Attention still gathers the pages, so the storage result alone does not imply faster decode.',
+    links: [{ label: 'Github Repo', href: 'https://github.com/BruceMoseti/Atlas-Compute' }],
+    accent: 'sun',
+    media: 'chart',
+  },
+  {
     title: 'FlashBus',
     tagline: 'A low-latency event broker built around the p99.9, not the average',
     year: '2026',
@@ -574,7 +618,7 @@ const alsoWorkingWith = [
   'AWS',
 ]
 
-const PROJECTS_SHOWN = 6
+const PROJECTS_SHOWN = 8
 
 // Stands in for a logo on the employers that have no usable brand mark.
 function initialsOf(company) {
@@ -599,9 +643,10 @@ const stagger = {
 
 function ProjectMedia({ project, active }) {
   if (project.image) {
+    const type = project.media === 'chart' ? 'chart' : 'shot'
     return (
-      <div className={`project-media type-shot tone-${project.accent}${active ? ' active' : ''}`}>
-        <img src={project.image} alt={`${project.title} screenshot`} loading="lazy" decoding="async" />
+      <div className={`project-media type-${type} tone-${project.accent}${active ? ' active' : ''}`}>
+        <img src={project.image} alt={project.imageAlt ?? `${project.title} screenshot`} loading="lazy" decoding="async" />
       </div>
     )
   }

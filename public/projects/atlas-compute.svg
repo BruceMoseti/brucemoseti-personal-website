@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="412" viewBox="0 0 760 412"
+ role="img" aria-labelledby="title desc">
+  <title id="title">KV tensor storage by prefix length</title>
+  <desc id="desc">A grouped bar chart comparing fixed slots and paged storage for three live prefixes.
+  Total storage was 70.8 MB fixed and
+  18.4 MB paged.</desc>
+  <style>
+    text {font: 15px "DejaVu Sans", sans-serif; fill: #24313b}
+    .title {font-size: 23px; font-weight: 700}
+    .grid {stroke: #dce3e8}
+    .fixed {fill: #8898a8}
+    .paged {fill: #235a8d}
+  </style>
+  <rect width="760" height="412" fill="white"/>
+  <text x="26" y="33" class="title">KV tensor storage by prefix length</text>
+  <text x="26" y="61">SmolLM2-135M-Instruct, FP32; three simultaneous prefixes</text>
+  <rect x="26" y="79" width="14" height="14" class="fixed"/>
+  <text x="47" y="91">Fixed 512-token slot</text>
+  <rect x="230" y="79" width="14" height="14" class="paged"/>
+  <text x="251" y="91">Paged (16 tokens per page)</text>
+  <path d="M112.00 112V344" class="grid"/><text x="112.00" y="368" text-anchor="middle">0</text><path d="M231.60 112V344" class="grid"/><text x="231.60" y="368" text-anchor="middle">5</text><path d="M351.20 112V344" class="grid"/><text x="351.20" y="368" text-anchor="middle">10</text><path d="M470.80 112V344" class="grid"/><text x="470.80" y="368" text-anchor="middle">15</text><path d="M590.40 112V344" class="grid"/><text x="590.40" y="368" text-anchor="middle">20</text><path d="M710.00 112V344" class="grid"/><text x="710.00" y="368" text-anchor="middle">25</text>
+  <text x="100" y="157" text-anchor="end">31 tokens</text><rect x="112" y="133" width="564.34" height="18" class="fixed"/><text x="683.34" y="148">23.6</text><rect x="112" y="157" width="35.27" height="18" class="paged"/><text x="154.27" y="172">1.5</text><text x="100" y="233" text-anchor="end">94 tokens</text><rect x="112" y="209" width="564.34" height="18" class="fixed"/><text x="683.34" y="224">23.6</text><rect x="112" y="233" width="105.81" height="18" class="paged"/><text x="224.81" y="248">4.4</text><text x="100" y="309" text-anchor="end">257 tokens</text><rect x="112" y="285" width="564.34" height="18" class="fixed"/><text x="683.34" y="300">23.6</text><rect x="112" y="309" width="299.81" height="18" class="paged"/><text x="418.81" y="324">12.5</text>
+  <path d="M112 112V344H710" fill="none" stroke="#40545f"/>
+  <text x="411" y="394" text-anchor="middle">KV tensor storage (MB)</text>
+</svg>
