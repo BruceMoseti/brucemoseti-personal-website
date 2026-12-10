@@ -39,6 +39,54 @@ const irrigationPaperUrl = paper('solar-powered-smart-irrigation-ucnj-urj-vol7-n
 
 const projects = [
   {
+    title: 'Atlas',
+    tagline: 'A fault-tolerant job scheduler that counts its own duplicate executions',
+    year: '2026',
+    image: shot('atlas.webp'),
+    stack: ['Go', 'gRPC', 'Protobuf', 'SQLite', 'Distributed systems'],
+    summary:
+      'Atlas takes jobs with CPU and memory requirements, places them across a fleet of worker machines, and keeps them running when the machines, processes and network underneath them fail. Plenty of systems call themselves fault tolerant without saying which faults, how quickly they are detected, or what recovery costs. This one states its guarantees precisely enough that they could be proven wrong, then builds the machinery that tries to prove them wrong.',
+    theProject:
+      'The constraint every scheduler has to confront is that a distributed system cannot tell a worker that died before doing the work from one that died after. Atlas resolves that honestly — at-least-once execution with attempt-scoped leases, idempotent control-plane operations, and a stale-write rejection path — and then measures the duplicate executions that result instead of claiming there are none. Nine invariants are stated formally, checked mechanically against the database after every test run, and gated in CI under randomized SIGKILL, SIGSTOP, scheduler restarts and replayed RPCs.',
+    technical: [
+      '50 injected faults, zero jobs lost: 3,000 of 3,000 completed across 24,484 audited transitions',
+      '16 duplicate executions observed and published, because that is what at-least-once means',
+      'Least-loaded placement at 4.5× lower mean queue wait than round-robin on an identical seed',
+      '21 µs placement decisions at 10,000 workers — roughly 47,000 per second on one core',
+      'Bucketed-deque queue: 159 ns pops at depth 100, 166 ns at depth 100,000',
+      '107 tests, 26 of them against real gRPC, SQLite and worker processes, all race-clean',
+    ],
+    thoughts:
+      'The most useful result was a feature working against itself. Priority aging exists so batch jobs do not starve, and it has a cap so aging cannot swamp priority outright. But once every queued job has waited long enough to saturate that cap, both classes sit at the same effective priority and the scheduler collapses back to FIFO — the cap is not a safety rail on aging, it is the dial that decides how much aging you actually get. I would not have found that by reasoning about it, only by running the orderings side by side.',
+    links: [{ label: 'Github Repo', href: 'https://github.com/BruceMoseti/Atlas' }],
+    accent: 'cue',
+    media: 'grid',
+  },
+  {
+    title: 'Digital Logic Verification',
+    tagline: 'Four hardware designs, and the machinery that proves they are right',
+    year: '2026',
+    image: shot('digitallogic.webp'),
+    stack: ['SystemVerilog', 'Verilog', 'C++', 'Verilator', 'Icarus Verilog', 'Yosys'],
+    summary:
+      'Software can be patched after it ships; a chip cannot. This is four digital circuits — an ALU, a synchronous FIFO, and a FIR filter built two different ways — along with a test suite that attacks them from four independent angles and a check that the test suite would actually catch a real bug.',
+    theProject:
+      'The four angles are chosen so they would not fail the same way: hand-worked cases tied to the specification, an independent C++ model compared against the 8-bit ALU across all 1,048,576 input combinations, randomised FIFO traffic checked against a reference queue on every cycle, and assertions that must hold continuously. Then nine realistic bugs are planted one at a time and the tests are required to fail — all nine are caught, and the report names which mechanism caught each. Synthesis and a static timing analyser I wrote myself turn each design into gates and find its slowest path.',
+    technical: [
+      'Exhaustive proof of the 8-bit ALU: 1,048,576 of 1,048,576 combinations correct',
+      'Mutation testing with nine planted bugs, all nine caught',
+      'Constrained-random FIFO traffic that fails unless it reaches the hard cases',
+      'Static timing analyser written from scratch, checked on hand-calculable circuits',
+      'Verilator against Icarus Verilog on the same seed: identical results, 19.7× faster',
+      'Entirely free, open-source tooling — no vendor licence anywhere in the flow',
+    ],
+    thoughts:
+      'The part worth writing down is the part I got wrong. I pipelined the FIR filter expecting a clear speedup and measured it slower, 1.42 ns against 1.12. Synthesis had quietly merged eight multiplications into one structure ending in a single addition, and my register cut forced eight separate additions instead. Then it turned out the baseline was wrong too: it only measured paths between registers, and the real critical path started at an input pin. Measured properly the pipeline does win, 2.43 ns to 1.42, for 16.5% more area. One design mistake and one measurement mistake, and the measurement mistake was by far the more dangerous.',
+    links: [{ label: 'Github Repo', href: 'https://github.com/BruceMoseti/Digital-Logic-Design-Verification' }],
+    accent: 'cue',
+    media: 'grid',
+  },
+  {
     title: 'QuantForge',
     tagline: 'A historical order-book replay that tests whether tail latency changes a fill',
     year: '2026',
@@ -105,30 +153,6 @@ const projects = [
     links: [{ label: 'Github Repo', href: 'https://github.com/BruceMoseti/FlashBus' }],
     accent: 'root',
     media: 'bars',
-  },
-  {
-    title: 'Atlas',
-    tagline: 'A fault-tolerant job scheduler that counts its own duplicate executions',
-    year: '2026',
-    image: shot('atlas.webp'),
-    stack: ['Go', 'gRPC', 'Protobuf', 'SQLite', 'Distributed systems'],
-    summary:
-      'Atlas takes jobs with CPU and memory requirements, places them across a fleet of worker machines, and keeps them running when the machines, processes and network underneath them fail. Plenty of systems call themselves fault tolerant without saying which faults, how quickly they are detected, or what recovery costs. This one states its guarantees precisely enough that they could be proven wrong, then builds the machinery that tries to prove them wrong.',
-    theProject:
-      'The constraint every scheduler has to confront is that a distributed system cannot tell a worker that died before doing the work from one that died after. Atlas resolves that honestly — at-least-once execution with attempt-scoped leases, idempotent control-plane operations, and a stale-write rejection path — and then measures the duplicate executions that result instead of claiming there are none. Nine invariants are stated formally, checked mechanically against the database after every test run, and gated in CI under randomized SIGKILL, SIGSTOP, scheduler restarts and replayed RPCs.',
-    technical: [
-      '50 injected faults, zero jobs lost: 3,000 of 3,000 completed across 24,484 audited transitions',
-      '16 duplicate executions observed and published, because that is what at-least-once means',
-      'Least-loaded placement at 4.5× lower mean queue wait than round-robin on an identical seed',
-      '21 µs placement decisions at 10,000 workers — roughly 47,000 per second on one core',
-      'Bucketed-deque queue: 159 ns pops at depth 100, 166 ns at depth 100,000',
-      '107 tests, 26 of them against real gRPC, SQLite and worker processes, all race-clean',
-    ],
-    thoughts:
-      'The most useful result was a feature working against itself. Priority aging exists so batch jobs do not starve, and it has a cap so aging cannot swamp priority outright. But once every queued job has waited long enough to saturate that cap, both classes sit at the same effective priority and the scheduler collapses back to FIFO — the cap is not a safety rail on aging, it is the dial that decides how much aging you actually get. I would not have found that by reasoning about it, only by running the orderings side by side.',
-    links: [{ label: 'Github Repo', href: 'https://github.com/BruceMoseti/Atlas' }],
-    accent: 'cue',
-    media: 'grid',
   },
   {
     title: 'KernelForge',
@@ -203,30 +227,6 @@ const projects = [
     ],
     accent: 'cue',
     media: 'orbit',
-  },
-  {
-    title: 'Digital Logic Verification',
-    tagline: 'Four hardware designs, and the machinery that proves they are right',
-    year: '2026',
-    image: shot('digitallogic.webp'),
-    stack: ['SystemVerilog', 'Verilog', 'C++', 'Verilator', 'Icarus Verilog', 'Yosys'],
-    summary:
-      'Software can be patched after it ships; a chip cannot. This is four digital circuits — an ALU, a synchronous FIFO, and a FIR filter built two different ways — along with a test suite that attacks them from four independent angles and a check that the test suite would actually catch a real bug.',
-    theProject:
-      'The four angles are chosen so they would not fail the same way: hand-worked cases tied to the specification, an independent C++ model compared against the 8-bit ALU across all 1,048,576 input combinations, randomised FIFO traffic checked against a reference queue on every cycle, and assertions that must hold continuously. Then nine realistic bugs are planted one at a time and the tests are required to fail — all nine are caught, and the report names which mechanism caught each. Synthesis and a static timing analyser I wrote myself turn each design into gates and find its slowest path.',
-    technical: [
-      'Exhaustive proof of the 8-bit ALU: 1,048,576 of 1,048,576 combinations correct',
-      'Mutation testing with nine planted bugs, all nine caught',
-      'Constrained-random FIFO traffic that fails unless it reaches the hard cases',
-      'Static timing analyser written from scratch, checked on hand-calculable circuits',
-      'Verilator against Icarus Verilog on the same seed: identical results, 19.7× faster',
-      'Entirely free, open-source tooling — no vendor licence anywhere in the flow',
-    ],
-    thoughts:
-      'The part worth writing down is the part I got wrong. I pipelined the FIR filter expecting a clear speedup and measured it slower, 1.42 ns against 1.12. Synthesis had quietly merged eight multiplications into one structure ending in a single addition, and my register cut forced eight separate additions instead. Then it turned out the baseline was wrong too: it only measured paths between registers, and the real critical path started at an input pin. Measured properly the pipeline does win, 2.43 ns to 1.42, for 16.5% more area. One design mistake and one measurement mistake, and the measurement mistake was by far the more dangerous.',
-    links: [{ label: 'Github Repo', href: 'https://github.com/BruceMoseti/Digital-Logic-Design-Verification' }],
-    accent: 'cue',
-    media: 'grid',
   },
   {
     title: 'CutoutML',
